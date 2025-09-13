@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Daftar / Masuk Akun Email (Simulasi)</title>
+  <style>
+    :root{ --accent:#2563eb; --muted:#6b7280; --danger:#dc2626; --bg:#f8fafc }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; background:var(--bg); margin:0; padding:28px; color:#0f172a}
+    .container{max-width:720px; margin:0 auto; background:white; border-radius:12px; box-shadow:0 6px 24px rgba(2,6,23,0.08); padding:24px}
+    h1{font-size:20px; margin:0 0 8px}
+    p.lead{color:var(--muted); margin:0 0 14px}
+
+    .controls{display:flex; gap:8px; margin-bottom:18px}
+    .tab{padding:8px 14px; border-radius:8px; cursor:pointer; border:1px solid transparent; user-select:none}
+    .tab.active{background:linear-gradient(180deg,#fff,#f1f5f9); border-color:#e6edf9; box-shadow:0 2px 8px rgba(2,6,23,0.04)}
+
+    form .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    label{display:block; font-size:13px; margin-bottom:6px}
+    input, select{width:100%; padding:10px 12px; border:1px solid #e6e9ef; border-radius:8px; font-size:14px}
+    input:focus{outline:none; box-shadow:0 0 0 4px rgba(37,99,235,0.08); border-color:var(--accent)}
+    .full{grid-column:1 / -1}
+
+    .muted{color:var(--muted); font-size:13px}
+    .pw-row{display:flex; gap:8px; align-items:center}
+    .btn{background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:9px; font-weight:600; cursor:pointer}
+    .btn.alt{background:#e6eefc; color:var(--accent); border:1px solid #dbeafe}
+    .btn:disabled{opacity:0.6; cursor:not-allowed}
+
+    .meter{height:8px; background:#eef2ff; border-radius:6px; overflow:hidden}
+    .meter > i{display:block; height:100%; width:0%; transition:width 250ms ease}
+    .meter.weak > i{background:#f97316}
+    .meter.medium > i{background:#f59e0b}
+    .meter.strong > i{background:#10b981}
+
+    .terms{display:flex; gap:8px; align-items:center}
+    .error{color:var(--danger); font-size:13px; margin-top:6px}
+    .success{background:#ecfeff; border:1px solid #67e8f9; padding:12px; border-radius:8px; margin-top:12px}
+
+    .row-inline{display:flex; gap:8px; align-items:center}
+    .hidden{display:none}
+
+    @media (max-width:640px){ .grid{grid-template-columns:1fr} .container{padding:18px} }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <h1>Akun Email (Simulasi)</h1>
+    <p class="lead">Pilih <strong>Daftar</strong> untuk membuat akun baru atau <strong>Masuk</strong> untuk masuk (data disimpan di browser sebagai simulasi).</p>
+
+    <div class="controls" role="tablist">
+      <div class="tab active" id="tab-register" role="tab" aria-selected="true">Daftar</div>
+      <div class="tab" id="tab-login" role="tab" aria-selected="false">Masuk</div>
+    </div>
+
+    <!-- FORM DAFTAR -->
+    <form id="registerForm" novalidate>
+      <div class="grid">
+        <div>
+          <label for="fullname">Nama Lengkap</label>
+          <input id="fullname" name="fullname" type="text" placeholder="Nama lengkap" autocomplete="name" required>
+          <div class="error" id="err-fullname" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label for="username">Nama Pengguna (username)</label>
+          <input id="username" name="username" type="text" placeholder="contoh: ambon123" autocomplete="username" required>
+          <div class="muted">Contoh email: <strong>ambon123@contoh.com</strong></div>
+          <div class="error" id="err-username" aria-live="polite"></div>
+        </div>
+
+        <div class="full">
+          <label for="email">Alamat Email</label>
+          <input id="email" name="email" type="email" placeholder="nama@contoh.com" autocomplete="email" required>
+          <div class="error" id="err-email" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label for="password">Kata Sandi</label>
+          <div class="pw-row">
+            <input id="password" name="password" type="password" placeholder="Minimal 8 karakter" required aria-describedby="pwHelp">
+            <button type="button" id="togglePw" aria-label="Tampilkan kata sandi">Show</button>
+          </div>
+          <div id="pwHelp" class="muted">Gunakan kombinasi huruf besar/kecil, angka, dan simbol.</div>
+          <div class="meter" id="pwMeter"><i></i></div>
+          <div class="error" id="err-password" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label for="confirm">Konfirmasi Kata Sandi</label>
+          <input id="confirm" name="confirm" type="password" placeholder="Ketik ulang kata sandi" required>
+          <div class="error" id="err-confirm" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label for="phone">Nomor HP (opsional)</label>
+          <input id="phone" name="phone" type="tel" placeholder="08xx.." autocomplete="tel">
+          <div class="error" id="err-phone" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label for="birth">Tanggal Lahir</label>
+          <input id="birth" name="birth" type="date" required>
+          <div class="error" id="err-birth" aria-live="polite"></div>
+        </div>
+
+        <div class="full terms">
+          <input id="terms" name="terms" type="checkbox" required>
+          <label for="terms">Saya menyetujui <a href="#" onclick="return false">Syarat & Ketentuan</a> dan <a href="#" onclick="return false">Kebijakan Privasi</a>.</label>
+        </div>
+
+        <div class="full">
+          <button class="btn" id="submitBtn" type="submit">Daftar</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- FORM LOGIN -->
+    <form id="loginForm" class="hidden" novalidate>
+      <div style="display:grid; gap:12px;">
+        <div>
+          <label for="login-identifier">Email atau Username</label>
+          <input id="login-identifier" name="identifier" type="text" placeholder="email atau username" autocomplete="username" required>
+          <div class="error" id="err-login-identifier" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="login-password" type="password" placeholder="Masukkan kata sandi" required>
+          <div class="error" id="err-login-password" aria-live="polite"></div>
+        </div>
+
+        <div class="row-inline">
+          <input id="remember" type="checkbox"><label for="remember">Ingat saya</label>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn" type="submit">Masuk</button>
+          <button type="button" class="btn alt" id="backToRegister">Kembali</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="result" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // helper
+    const el = id => document.getElementById(id);
+    const tabs = { register: el('tab-register'), login: el('tab-login') };
+    const forms = { register: el('registerForm'), login: el('loginForm') };
+
+    // Toggle
+    tabs.register.addEventListener('click', ()=> showForm('register'));
+    tabs.login.addEventListener('click', ()=> showForm('login'));
+    el('backToRegister').addEventListener('click', ()=> showForm('register'));
+
+    function showForm(name){
+      if(name==='register'){
+        forms.register.classList.remove('hidden'); forms.login.classList.add('hidden');
+        tabs.register.classList.add('active'); tabs.login.classList.remove('active');
+      } else {
+        forms.login.classList.remove('hidden'); forms.register.classList.add('hidden');
+        tabs.login.classList.add('active'); tabs.register.classList.remove('active');
+      }
+      el('result').innerHTML = '';
+    }
+
+    // Validation utils
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const usernameRegex = /^[a-zA-Z0-9._-]{3,30}$/;
+
+    function scorePassword(pw){
+      let s=0; if(!pw) return 0;
+      if(pw.length>=8) s++; if(/[A-Z]/.test(pw)) s++; if(/[0-9]/.test(pw)) s++; if(/[^A-Za-z0-9]/.test(pw)) s++;
+      return s;
+    }
+
+    function updateMeter(pw){
+      const s = scorePassword(pw);
+      const meter = el('pwMeter'), bar = meter.querySelector('i');
+      meter.className = 'meter';
+      if(s<=1){ meter.classList.add('weak'); bar.style.width='25%'; }
+      else if(s===2){ meter.classList.add('medium'); bar.style.width='50%'; }
+      else if(s===3){ meter.classList.add('medium'); bar.style.width='75%'; }
+      else { meter.classList.add('strong'); bar.style.width='100%'; }
+    }
+
+    // show/hide pw
+    el('togglePw').addEventListener('click', ()=>{
+      const pw = el('password'), btn = el('togglePw');
+      if(pw.type==='password'){ pw.type='text'; btn.textContent='Hide'; btn.setAttribute('aria-label','Sembunyikan kata sandi'); }
+      else { pw.type='password'; btn.textContent='Show'; btn.setAttribute('aria-label','Tampilkan kata sandi'); }
+    });
+    el('password').addEventListener('input', e => updateMeter(e.target.value));
+
+    // Register submit
+    forms.register.addEventListener('submit', function(e){
+      e.preventDefault(); clearErrors();
+      const data = {
+        fullname: el('fullname').value.trim(),
+        username: el('username').value.trim(),
+        email: el('email').value.trim(),
+        password: el('password').value,
+        confirm: el('confirm').value,
+        phone: el('phone').value.trim(),
+        birth: el('birth').value,
+        terms: el('terms').checked
+      };
+
+      let ok=true;
+      if(!data.fullname||data.fullname.length<2){ setErr('err-fullname','Nama minimal 2 karakter'); ok=false; }
+      if(!usernameRegex.test(data.username)){ setErr('err-username','Username harus 3-30 karakter'); ok=false; }
+      if(!emailRegex.test(data.email)){ setErr('err-email','Format email tidak valid'); ok=false; }
+      if(scorePassword(data.password)<2){ setErr('err-password','Kata sandi terlalu lemah'); ok=false; }
+      if(data.password!==data.confirm){ setErr('err-confirm','Konfirmasi kata sandi tidak sama'); ok=false; }
+      if(!data.birth){ setErr('err-birth','Tanggal lahir harus diisi'); ok=false; }
+      if(!data.terms){ setErr('err-terms','Anda harus menyetujui syarat & ketentuan'); ok=false; }
+      if(!ok) return scrollToFirstError();
+
+      const stored = JSON.parse(localStorage.getItem('fake_email_users') || '[]');
+      if(stored.some(u=>u.email===data.email)){ setErr('err-email','Email sudah terdaftar'); return scrollToFirstError(); }
+      if(stored.some(u=>u.username===data.username)){ setErr('err-username','Username sudah dipakai'); return scrollToFirstError(); }
+
+      const toStore = { fullname:data.fullname, username:data.username, email:data.email, password:data.password, phone:data.phone, birth:data.birth, createdAt:new Date().toISOString() };
+      stored.push(toStore); localStorage.setItem('fake_email_users', JSON.stringify(stored));
+
+      el('result').innerHTML = `<div class="success"><strong>Berhasil:</strong> Akun ${escapeHtml(data.email)} dibuat (simulasi).</div>`;
+      this.reset(); updateMeter('');
+    });
+
+    // Login submit
+    forms.login.addEventListener('submit', function(e){
+      e.preventDefault(); clearErrors();
+      const id = el('login-identifier').value.trim();
+      const pw = el('login-password').value;
+      if(!id){ setErr('err-login-identifier','Email atau username harus diisi'); return; }
+      if(!pw){ setErr('err-login-password','Password harus diisi'); return; }
+
+      const stored = JSON.parse(localStorage.getItem('fake_email_users') || '[]');
+      const user = stored.find(u => u.email===id || u.username===id);
+      if(!user){ setErr('err-login-identifier','Akun tidak ditemukan'); return; }
+      if(user.password !== pw){ setErr('err-login-password','Password salah'); return; }
+
+      el('result').innerHTML = `<div class="success"><strong>Selamat datang,</strong> ${escapeHtml(user.fullname)} — Anda berhasil masuk (simulasi).</div>`;
+      this.reset();
+      showForm('register'); // optional: balik ke register tab setelah login sukses (atau tetap di login)
+    });
+
+    // helpers
+    function setErr(id,msg){ const e=document.getElementById(id); if(e) e.textContent=msg; }
+    function clearErrors(){ ['err-fullname','err-username','err-email','err-password','err-confirm','err-phone','err-birth','err-terms','err-login-identifier','err-login-password'].forEach(id=>{ const elid=document.getElementById(id); if(elid) elid.textContent=''; }); el('result').innerHTML=''; }
+    function scrollToFirstError(){ const first=document.querySelector('.error:not(:empty)'); if(first) first.scrollIntoView({behavior:'smooth', block:'center'}); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+  </script>
+</body>
+</html>
